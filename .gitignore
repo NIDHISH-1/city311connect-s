@@ -1,0 +1,6 @@
+__pycache__/
+.DS_Store
+tests/fixtures/
+data/city311.db*
+uploads/
+.env

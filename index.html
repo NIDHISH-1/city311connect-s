@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>City311 Connect — The city, responding smarter.</title>
+  <meta name="description" content="One connected platform for reporting, understanding and resolving the issues that shape our cities. Interactive 3D digital-twin smart-city platform for New York City.">
+  <meta property="og:title" content="City311 Connect — The city, responding smarter.">
+  <meta property="og:description" content="One connected platform for reporting, understanding and resolving the issues that shape our cities.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+  >
+  <link
+    id="maplibre-css"
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+    onerror="window.__maplibreCssFailed = true"
+  >
+  <link rel="stylesheet" href="cinematic.css">
+  <script>
+    (function () {
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      if (location.hash) {
+        try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+      }
+      window.scrollTo(0, 0);
+      if (document.documentElement) document.documentElement.scrollTop = 0;
+    })();
+  </script>
+  <script
+    id="maplibre-js"
+    defer
+    src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"
+    onload="window.__maplibreLoaded = true"
+    onerror="window.__maplibreJsFailed = true"
+  ></script>
+</head>
+<body>
+  <!-- 1. OPTIONAL 4.8s CINEMATIC OPENING SEQUENCE (once per session, replayable from footer) -->
+  <div
+    class="cinematic-intro"
+    id="cinematic-intro"
+    role="dialog"
+    aria-modal="true"
+    aria-label="City311 Connect cinematic introduction"
+  >
+    <div class="intro-shutter intro-shutter-top" aria-hidden="true"></div>
+    <div class="intro-shutter intro-shutter-bottom" aria-hidden="true"></div>
+    <div class="intro-veil" aria-hidden="true"></div>
+    <div class="intro-scanline" aria-hidden="true"></div>
+
+    <div class="intro-lights" aria-hidden="true">
+      <span class="intro-light-node" style="top: 38%; left: 46%;"></span>
+      <span class="intro-light-node" style="top: 52%; left: 57%;"></span>
+      <span class="intro-light-node" style="top: 44%; left: 66%;"></span>
+      <span class="intro-light-node" style="top: 30%; left: 54%;"></span>
+      <span class="intro-light-node" style="top: 64%; left: 37%;"></span>
+      <span class="intro-light-node" style="top: 56%; left: 48%;"></span>
+    </div>
+
+    <button type="button" class="intro-skip-btn" id="intro-skip-btn">Skip Intro</button>
+
+    <div class="intro-center">
+      <div class="intro-brand">
+        <svg viewBox="0 0 36 36" width="38" height="38" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="rgba(34,211,238,0.14)" stroke="rgba(34,211,238,0.68)" stroke-width="1.4"/>
+          <path d="M10 24.5L18 10.5L26 22Z" fill="none" stroke="#22D3EE" stroke-width="1.6" stroke-linejoin="round"/>
+          <circle cx="10" cy="24.5" r="2.4" fill="#22D3EE"/>
+          <circle cx="18" cy="10.5" r="2.4" fill="#FFFFFF"/>
+          <circle cx="26" cy="22" r="2.4" fill="#2DD4BF"/>
+        </svg>
+        <span class="intro-brand-name">City311 Connect</span>
+      </div>
+      <div class="intro-headline-wrap">
+        <p class="intro-headline">The city, <span>responding smarter.</span></p>
+      </div>
+      <p class="intro-subline">New York City · Digital Twin Intelligence</p>
+    </div>
+  </div>
+
+  <!-- 2. FIXED TOP NAVIGATION BAR (3-Zone Contract: Brand | Nav | Authority CTA) -->
+  <header class="topbar">
+    <a class="topbar-brand" href="#hero-map" aria-label="City311 Connect home">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="rgba(34,211,238,0.14)" stroke="rgba(34,211,238,0.58)" stroke-width="1.3"/>
+        <path d="M9 21.5L16 9.5L23 19.5Z" fill="none" stroke="#22D3EE" stroke-width="1.4" stroke-linejoin="round"/>
+        <circle cx="9" cy="21.5" r="2.2" fill="#22D3EE"/>
+        <circle cx="16" cy="9.5" r="2.2" fill="#FFFFFF"/>
+        <circle cx="23" cy="19.5" r="2.2" fill="#2DD4BF"/>
+      </svg>
+      <span>City311 Connect</span>
+    </a>
+
+    <nav class="topbar-nav" aria-label="Primary navigation">
+      <a class="topbar-link" href="#hero-map">City Map</a>
+      <a class="topbar-link" href="#city-intelligence">Intelligence</a>
+      <a class="topbar-link" href="#how-it-works">How It Works</a>
+      <a class="topbar-link" href="login.html#resident">Report Issue</a>
+    </nav>
+
+    <a class="topbar-cta" href="login.html">Authority Portal</a>
+  </header>
+
+  <main class="page-main">
+    <!-- 3. FULL-SCREEN INTERACTIVE REAL 3D CITY HERO -->
+    <section
+      id="hero-map"
+      role="region"
+      aria-label="Interactive 3D digital city map of New York City boroughs"
+    >
+      <div id="map-canvas" tabindex="0" aria-label="3D New York City map canvas. Drag to pan, scroll with Ctrl or two fingers to zoom."></div>
+
+      <div class="atmosphere-layer" aria-hidden="true">
+        <div class="horizon-bloom"></div>
+        <div class="vignette-scrim"></div>
+        <canvas id="ambient-particles"></canvas>
+      </div>
+
+      <div class="loading-veil" id="loading-veil" role="status" aria-live="polite">
+        <div class="loading-track" aria-hidden="true">
+          <div class="loading-shimmer"></div>
+        </div>
+        <div class="loading-label">INITIALIZING 3D CITY ENGINE...</div>
+      </div>
+
+      <!-- Hero Copy Overlay -->
+      <div class="hero-copy">
+        <div class="hero-copy-inner">
+          <p class="hero-kicker">CITY311 CONNECT · NEW YORK CITY</p>
+          <h1 class="hero-title">
+            <span class="hero-title-mask"><span class="hero-title-line">THE CITY IS ALIVE.</span></span>
+            <span class="hero-title-mask"><span class="hero-title-line">LET&rsquo;S MAKE IT <span class="accent">BETTER.</span></span></span>
+          </h1>
+          <p class="hero-subtitle">
+            One connected platform for reporting, understanding and resolving the issues that shape our cities.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" id="btn-explore">
+              <span>Explore City</span>
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <a class="btn-secondary" href="login.html#resident">Report an Issue</a>
+            <a class="btn-ghost" href="login.html">Authority Portal</a>
+          </div>
+          <p class="hero-hint">Select a borough below or click any 3D column to inspect sample 311 totals.</p>
+        </div>
+      </div>
+
+      <div class="mobile-spacer" aria-hidden="true"></div>
+
+      <!-- Floating Glass Borough Summary Card -->
+      <aside
+        class="borough-card"
+        id="borough-card"
+        role="region"
+        aria-live="polite"
+        aria-label="Selected borough statistics"
+      >
+        <div class="borough-card-head">
+          <div>
+            <p class="borough-card-label">Borough Summary</p>
+            <h2 class="borough-card-name" id="card-borough-name">Manhattan</h2>
+          </div>
+          <button
+            type="button"
+            class="borough-card-close"
+            id="card-close-btn"
+            aria-label="Close borough details"
+          >&times;</button>
+        </div>
+
+        <div class="borough-metrics">
+          <div class="metric-cell">
+            <span class="metric-cell-label">Total Requests</span>
+            <span class="metric-cell-value" id="card-requests">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-cell-label">Unresolved</span>
+            <span class="metric-cell-value is-accent" id="card-unresolved">0</span>
+          </div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-meta">
+            <span>Unresolved Share</span>
+            <span class="progress-pct" id="card-pct">0.0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" id="card-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Percentage of unresolved requests">
+            <div class="progress-fill" id="card-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="borough-card-footer">
+          <button type="button" class="card-action-link" id="card-reset-btn">Return to full-city view</button>
+        </div>
+      </aside>
+
+      <!-- Graceful Dark Fallback (shown only if WebGL or map provider is unreachable) -->
+      <div class="fallback-panel" id="fallback-panel" aria-live="polite">
+        <div class="fallback-card">
+          <p class="fallback-note" id="fallback-note">
+            The interactive 3D map is temporarily unavailable. Sample borough totals are shown below.
+          </p>
+          <ul class="fallback-list" id="fallback-list"></ul>
+          <div class="fallback-actions">
+            <button type="button" class="fallback-retry-btn" id="fallback-retry-btn">Retry 3D Map</button>
+            <span class="fallback-external-note">If blocked in a sandboxed preview, open this URL in a browser tab.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Glass Map Controls Dock -->
+      <div class="control-dock" role="toolbar" aria-label="Map metric, view mode, and borough controls">
+        <div class="metric-toggle" role="group" aria-label="Pillar data metric">
+          <button type="button" class="metric-btn" id="toggle-requests" data-metric="requests" aria-pressed="true">Requests</button>
+          <button type="button" class="metric-btn" id="toggle-unresolved" data-metric="unresolved" aria-pressed="false">Unresolved</button>
+        </div>
+
+        <div class="dock-divider" aria-hidden="true"></div>
+
+        <div class="metric-toggle" role="group" aria-label="Map background view">
+          <button type="button" class="metric-btn" id="toggle-satellite" data-basemap="satellite" aria-pressed="true">Satellite</button>
+          <button type="button" class="metric-btn" id="toggle-vector" data-basemap="vector" aria-pressed="false">Vector</button>
+        </div>
+
+        <div class="dock-divider" aria-hidden="true"></div>
+
+        <div class="dock-group" id="borough-buttons" role="group" aria-label="Focus on a New York City borough">
+          <button type="button" class="borough-btn" data-borough="Manhattan" aria-pressed="false">Manhattan</button>
+          <button type="button" class="borough-btn" data-borough="Brooklyn" aria-pressed="false">Brooklyn</button>
+          <button type="button" class="borough-btn" data-borough="Queens" aria-pressed="false">Queens</button>
+          <button type="button" class="borough-btn" data-borough="Bronx" aria-pressed="false">Bronx</button>
+          <button type="button" class="borough-btn" data-borough="Staten Island" aria-pressed="false">Staten Island</button>
+          <button type="button" class="reset-view-btn" id="btn-reset-view" hidden>Full City View</button>
+        </div>
+      </div>
+
+      <!-- Subtle Visual Map Layer Legend -->
+      <aside
+        class="map-layer-legend"
+        id="map-layer-legend"
+        aria-label="Active map tile layers"
+      >
+        <div class="legend-head">
+          <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+            <path d="M8 2 14 5.2 8 8.4 2 5.2 8 2Zm-6 5.9L8 11l6-3.1M2 10.7 8 13.8l6-3.1" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Active Layers</span>
+        </div>
+        <div class="legend-items">
+          <button
+            type="button"
+            class="legend-item is-active"
+            id="legend-satellite"
+            data-legend-basemap="satellite"
+            aria-pressed="true"
+          >
+            <span class="legend-swatch swatch-satellite" aria-hidden="true"></span>
+            <span class="legend-copy">
+              <span class="legend-name">Satellite Imagery</span>
+              <span class="legend-meta">Aerial raster tiles</span>
+            </span>
+            <span class="legend-state" id="legend-satellite-state">Active</span>
+          </button>
+
+          <button
+            type="button"
+            class="legend-item is-overlay"
+            id="legend-vector"
+            data-legend-basemap="vector"
+            aria-pressed="false"
+          >
+            <span class="legend-swatch swatch-vector" aria-hidden="true"></span>
+            <span class="legend-copy">
+              <span class="legend-name">Vector &amp; 3D Tiles</span>
+              <span class="legend-meta">Roads &amp; 3D buildings</span>
+            </span>
+            <span class="legend-state" id="legend-vector-state">Overlay</span>
+          </button>
+
+          <div class="legend-item is-static" id="legend-pillars">
+            <span class="legend-swatch swatch-pillars" id="legend-pillars-swatch" aria-hidden="true"></span>
+            <span class="legend-copy">
+              <span class="legend-name" id="legend-pillars-name">311 Request Columns</span>
+              <span class="legend-meta" id="legend-pillars-meta">Total sample volume</span>
+            </span>
+            <span class="legend-state is-accent" id="legend-pillars-state">3D</span>
+          </div>
+        </div>
+      </aside>
+
+      <a class="hero-scroll-cue" href="#city-intelligence" aria-label="Scroll to City Intelligence">
+        <span>Scroll</span>
+        <span class="scroll-cue-line" aria-hidden="true"></span>
+      </a>
+
+      <!-- Accessible Screen-Reader Table -->
+      <table class="sr-only">
+        <caption>New York City 311 sample borough totals</caption>
+        <thead>
+          <tr>
+            <th scope="col">Borough</th>
+            <th scope="col">Total Requests</th>
+            <th scope="col">Unresolved Requests</th>
+            <th scope="col">Percentage Unresolved</th>
+          </tr>
+        </thead>
+        <tbody id="sr-borough-table-body"></tbody>
+      </table>
+    </section>
+
+    <!-- 4. CITY INTELLIGENCE SECTION (Real data from /data/requests.csv + /api/reports) -->
+    <section class="story-band story-band--deep" id="city-intelligence" aria-labelledby="intel-heading">
+      <div class="section-container">
+        <div class="section-header reveal-item">
+          <p class="section-eyebrow">City Intelligence</p>
+          <h2 class="section-heading" id="intel-heading">Real urban signals, measured across five boroughs.</h2>
+          <p class="section-lead">
+            Every metric below is computed directly from City311 Connect&rsquo;s dataset sources&mdash;never fabricated live counters.
+          </p>
+          <p class="provenance-note">
+            Historical sample extract: NYC Open Data 311 (8,000 sampled records across 4 days through Dec 4, 2026) &middot; Live Resident Portal submissions are fetched separately from the local intake database.
+          </p>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card tilt-card reveal-item">
+            <p class="kpi-label">Total Reports</p>
+            <p class="kpi-value tabular" id="kpi-total">8,000</p>
+            <p class="kpi-sub">Historical NYC 311 sample extract</p>
+          </article>
+
+          <article class="kpi-card kpi-card--alert tilt-card reveal-item reveal-delay-1">
+            <p class="kpi-label">Unresolved Reports</p>
+            <p class="kpi-value tabular" id="kpi-unresolved">296</p>
+            <p class="kpi-sub" id="kpi-unresolved-share">3.7% open in sample extract</p>
+          </article>
+
+          <article class="kpi-card kpi-card--resolved tilt-card reveal-item reveal-delay-2">
+            <p class="kpi-label">Resolved Reports</p>
+            <p class="kpi-value tabular" id="kpi-resolved">7,704</p>
+            <p class="kpi-sub" id="kpi-resolved-share">96.3% closed resolution rate</p>
+          </article>
+
+          <article class="kpi-card tilt-card reveal-item reveal-delay-3">
+            <p class="kpi-label">Live Resident Intake</p>
+            <p class="kpi-value tabular" id="kpi-live-intake">&mdash;</p>
+            <p class="kpi-sub" id="kpi-intake-sub">Connects to Resident Portal database</p>
+          </article>
+        </div>
+
+        <div class="intel-split">
+          <div class="intel-panel reveal-item">
+            <div class="intel-panel-head">
+              <div>
+                <h3 class="intel-panel-title">Department Activity</h3>
+                <p class="intel-panel-sub">Top responding municipal agencies in the 8,000-row sample extract</p>
+              </div>
+              <div class="segmented-mini" role="group" aria-label="Sort department activity">
+                <button type="button" id="agency-sort-volume" aria-pressed="true">By Volume</button>
+                <button type="button" id="agency-sort-unresolved" aria-pressed="false">By Unresolved</button>
+              </div>
+            </div>
+            <div class="agency-list" id="agency-activity-list"></div>
+          </div>
+
+          <div class="intel-panel reveal-item reveal-delay-1">
+            <div class="intel-panel-head">
+              <div>
+                <h3 class="intel-panel-title">Borough Distribution</h3>
+                <p class="intel-panel-sub">Jump directly to any borough column on the 3D digital twin</p>
+              </div>
+            </div>
+            <div class="borough-intel-list" id="borough-intel-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. AI INTELLIGENCE STORY (Animated Simulated Walkthrough) -->
+    <section class="story-band story-band--midnight" id="ai-story" aria-labelledby="ai-story-heading">
+      <div class="section-container">
+        <div class="section-header reveal-item">
+          <p class="section-eyebrow">AI Intelligence Story</p>
+          <h2 class="section-heading" id="ai-story-heading">From street-level report to verified dispatch in seconds.</h2>
+          <p class="section-lead">
+            Follow how City311 Connect structures citizen reports, extracts hazard cues, and prepares agency recommendations while keeping human authorities in final control.
+          </p>
+        </div>
+
+        <div class="ai-controls-bar reveal-item">
+          <p class="ai-sim-disclosure">
+            SIMULATED DEMONSTRATION &mdash; Illustrative walkthrough of the assistive triage workflow. All AI summaries and department suggestions require human authority verification.
+          </p>
+          <div class="ai-playback-btns">
+            <button type="button" class="ai-ctrl-btn" id="ai-play-toggle" aria-pressed="true">Pause Walkthrough</button>
+            <button type="button" class="ai-ctrl-btn" id="ai-next-btn">Next Stage</button>
+          </div>
+        </div>
+
+        <div class="ai-pipeline-wrap reveal-item">
+          <svg class="ai-connector-svg" viewBox="0 0 1000 16" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="aiLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#22D3EE"/>
+                <stop offset="55%" stop-color="#2DD4BF"/>
+                <stop offset="100%" stop-color="#67E8F9"/>
+              </linearGradient>
+            </defs>
+            <line class="ai-connector-bg" x1="0" y1="8" x2="1000" y2="8"/>
+            <line class="ai-connector-active" id="ai-connector-active" x1="0" y1="8" x2="1000" y2="8"/>
+          </svg>
+
+          <div class="ai-nodes-grid" role="tablist" aria-label="AI civic triage stages">
+            <button type="button" class="ai-node-btn is-active" role="tab" aria-selected="true">
+              <span class="ai-node-step"><span>01</span><span>Intake</span></span>
+              <span class="ai-node-title">Resident Report</span>
+              <span class="ai-node-desc">Photo, street coordinates, and plain-language issue details submitted.</span>
+            </button>
+
+            <button type="button" class="ai-node-btn" role="tab" aria-selected="false">
+              <span class="ai-node-step"><span>02</span><span>Inspect</span></span>
+              <span class="ai-node-title">Evidence Analysis</span>
+              <span class="ai-node-desc">Hazard cues, street context, and nearby duplicate reports evaluated.</span>
+            </button>
+
+            <button type="button" class="ai-node-btn" role="tab" aria-selected="false">
+              <span class="ai-node-step"><span>03</span><span>Synthesize</span></span>
+              <span class="ai-node-title">AI Summary</span>
+              <span class="ai-node-desc">Concise operational brief and severity tier drafted for rapid review.</span>
+            </button>
+
+            <button type="button" class="ai-node-btn" role="tab" aria-selected="false">
+              <span class="ai-node-step"><span>04</span><span>Route</span></span>
+              <span class="ai-node-title">Department Suggestion</span>
+              <span class="ai-node-desc">Primary municipal agency and priority response window recommended.</span>
+            </button>
+
+            <button type="button" class="ai-node-btn" role="tab" aria-selected="false">
+              <span class="ai-node-step"><span>05</span><span>Verify</span></span>
+              <span class="ai-node-title">Human Authority Review</span>
+              <span class="ai-node-desc">Operator confirms or overrides routing and dispatches with audit trail.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ai-stage-panel reveal-item" aria-live="polite">
+          <div>
+            <p class="ai-stage-eyebrow" id="ai-stage-eyebrow">STAGE 01 &middot; SIMULATED INTAKE</p>
+            <h3 class="ai-stage-heading" id="ai-stage-heading">Resident submits a street-level report</h3>
+            <p class="ai-stage-copy" id="ai-stage-copy"></p>
+            <div class="ai-stage-meta">
+              <div class="ai-meta-item">
+                <span class="ai-meta-label" id="ai-meta-1-label">Source Channel</span>
+                <span class="ai-meta-val" id="ai-meta-1-val">Resident Portal Web</span>
+              </div>
+              <div class="ai-meta-item">
+                <span class="ai-meta-label" id="ai-meta-2-label">Captured Coordinates</span>
+                <span class="ai-meta-val" id="ai-meta-2-val">40.6894&deg; N, 73.9818&deg; W</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-artifact-box">
+            <div class="ai-artifact-head">
+              <span id="ai-artifact-head-text">INCOMING REPORT &middot; SIM-311-9482</span>
+              <span>SIMULATED</span>
+            </div>
+            <div class="ai-artifact-body" id="ai-artifact-body"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. HOW IT WORKS — SCROLL-DRIVEN 5-STAGE SEQUENCE -->
+    <section class="story-band story-band--deep" id="how-it-works" aria-labelledby="how-heading">
+      <div class="section-container">
+        <div class="section-header reveal-item">
+          <p class="section-eyebrow">How It Works</p>
+          <h2 class="section-heading" id="how-heading">Five deliberate stages from neighborhood signal to closed loop.</h2>
+        </div>
+
+        <div class="workflow-layout">
+          <div class="workflow-sticky reveal-item">
+            <div class="workflow-stage-frame">
+              <div class="workflow-stage-top">
+                <span id="wf-stage-code">STEP 01 / 05</span>
+                <span id="wf-stage-tag">PORTAL INTAKE</span>
+              </div>
+
+              <svg class="workflow-svg" viewBox="0 0 460 320" role="img" aria-label="Interactive city intelligence workflow schematic">
+                <defs>
+                  <linearGradient id="wfCyan" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#67E8F9"/>
+                    <stop offset="100%" stop-color="#2DD4BF"/>
+                  </linearGradient>
+                </defs>
+                <!-- Subtle coordinate grid -->
+                <g stroke="rgba(148,163,184,0.12)" stroke-width="1">
+                  <line x1="0" y1="64" x2="460" y2="64"/>
+                  <line x1="0" y1="128" x2="460" y2="128"/>
+                  <line x1="0" y1="192" x2="460" y2="192"/>
+                  <line x1="0" y1="256" x2="460" y2="256"/>
+                  <line x1="92" y1="0" x2="92" y2="320"/>
+                  <line x1="184" y1="0" x2="184" y2="320"/>
+                  <line x1="276" y1="0" x2="276" y2="320"/>
+                  <line x1="368" y1="0" x2="368" y2="320"/>
+                </g>
+
+                <!-- Step 1: Report capture card & signal -->
+                <g class="wf-layer is-active" data-wf="0">
+                  <rect x="135" y="76" width="190" height="168" rx="14" fill="rgba(10,27,50,0.85)" stroke="#22D3EE" stroke-width="1.5"/>
+                  <line x1="160" y1="116" x2="296" y2="116" stroke="#67E8F9" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="160" y1="144" x2="262" y2="144" stroke="rgba(203,213,225,0.55)" stroke-width="2" stroke-linecap="round"/>
+                  <rect x="160" y="168" width="140" height="48" rx="8" fill="rgba(34,211,238,0.14)" stroke="rgba(34,211,238,0.45)"/>
+                  <circle cx="230" cy="192" r="10" fill="none" stroke="#2DD4BF" stroke-width="2"/>
+                </g>
+
+                <!-- Step 2: Locate triangulation -->
+                <g class="wf-layer" data-wf="1">
+                  <circle cx="230" cy="160" r="102" fill="none" stroke="rgba(34,211,238,0.28)" stroke-dasharray="5 6" stroke-width="1.5"/>
+                  <circle cx="230" cy="160" r="64" fill="rgba(34,211,238,0.08)" stroke="#22D3EE" stroke-width="1.5"/>
+                  <circle cx="230" cy="160" r="24" fill="rgba(45,212,191,0.2)" stroke="#67E8F9" stroke-width="2"/>
+                  <line x1="230" y1="36" x2="230" y2="284" stroke="rgba(34,211,238,0.4)" stroke-width="1"/>
+                  <line x1="94" y1="160" x2="366" y2="160" stroke="rgba(34,211,238,0.4)" stroke-width="1"/>
+                  <circle cx="230" cy="160" r="6" fill="#FFFFFF"/>
+                </g>
+
+                <!-- Step 3: Analyse multi-node inference graph -->
+                <g class="wf-layer" data-wf="2">
+                  <path d="M96 220 L190 120 L270 198 L364 98" fill="none" stroke="url(#wfCyan)" stroke-width="2.5"/>
+                  <path d="M96 112 L190 120 L270 112 L364 214" fill="none" stroke="rgba(34,211,238,0.42)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <circle cx="96" cy="220" r="9" fill="#071224" stroke="#22D3EE" stroke-width="2"/>
+                  <circle cx="96" cy="112" r="7" fill="#071224" stroke="#2DD4BF" stroke-width="1.8"/>
+                  <circle cx="190" cy="120" r="13" fill="rgba(34,211,238,0.2)" stroke="#67E8F9" stroke-width="2"/>
+                  <circle cx="270" cy="198" r="11" fill="rgba(45,212,191,0.2)" stroke="#2DD4BF" stroke-width="2"/>
+                  <circle cx="364" cy="98" r="10" fill="#22D3EE"/>
+                </g>
+
+                <!-- Step 4: Respond agency dispatch vectors -->
+                <g class="wf-layer" data-wf="3">
+                  <rect x="74" y="130" width="94" height="60" rx="10" fill="rgba(10,27,50,0.9)" stroke="#22D3EE" stroke-width="1.6"/>
+                  <rect x="292" y="68" width="102" height="50" rx="9" fill="rgba(10,27,50,0.9)" stroke="#67E8F9" stroke-width="1.6"/>
+                  <rect x="292" y="136" width="102" height="50" rx="9" fill="rgba(10,27,50,0.9)" stroke="#2DD4BF" stroke-width="1.6"/>
+                  <rect x="292" y="204" width="102" height="50" rx="9" fill="rgba(10,27,50,0.9)" stroke="rgba(148,163,184,0.45)" stroke-width="1.4"/>
+                  <path d="M168 160 C230 160, 232 93, 292 93" fill="none" stroke="#67E8F9" stroke-width="2"/>
+                  <path d="M168 160 L292 160" fill="none" stroke="#2DD4BF" stroke-width="2"/>
+                  <path d="M168 160 C230 160, 232 229, 292 229" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/>
+                </g>
+
+                <!-- Step 5: Resolve verified check & closed loop -->
+                <g class="wf-layer" data-wf="4">
+                  <circle cx="230" cy="160" r="88" fill="rgba(45,212,191,0.08)" stroke="rgba(45,212,191,0.42)" stroke-width="1.5"/>
+                  <circle cx="230" cy="160" r="56" fill="rgba(45,212,191,0.14)" stroke="#2DD4BF" stroke-width="2.2"/>
+                  <path d="M204 162 L222 180 L258 140" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </svg>
+
+              <div class="workflow-stage-caption">
+                <strong id="wf-stage-title">Citizen Report Captured</strong>
+                <span>NYC 311 Connected Loop</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="workflow-steps">
+            <article class="workflow-step is-active" tabindex="0">
+              <p class="workflow-num">01 &mdash; REPORT</p>
+              <h3>Capture civic issues in plain language</h3>
+              <p>Residents describe what they see, attach photo evidence, and submit through the Resident Portal without needing to memorize municipal agency codes.</p>
+            </article>
+
+            <article class="workflow-step" tabindex="0">
+              <p class="workflow-num">02 &mdash; LOCATE</p>
+              <h3>Anchor every signal to exact urban geometry</h3>
+              <p>Borough, intersection, and spatial proximity are linked automatically so regional patterns and clustered issues surface immediately on the city digital twin.</p>
+            </article>
+
+            <article class="workflow-step" tabindex="0">
+              <p class="workflow-num">03 &mdash; ANALYSE</p>
+              <h3>Assistive AI drafts structured triage context</h3>
+              <p>Incoming reports are summarized, checked for urgency cues, and paired with recommended departments&mdash;always clearly marked as suggestions for operator verification.</p>
+            </article>
+
+            <article class="workflow-step" tabindex="0">
+              <p class="workflow-num">04 &mdash; RESPOND</p>
+              <h3>Municipal teams prioritize with full visibility</h3>
+              <p>Authority operators review live resident intake alongside historical 311 backlog trends, confirm the right agency assignment, and dispatch crews cleanly.</p>
+            </article>
+
+            <article class="workflow-step" tabindex="0">
+              <p class="workflow-num">05 &mdash; RESOLVE</p>
+              <h3>Close the loop with transparent status updates</h3>
+              <p>Every authority status change and resolution note syncs back to the citizen&rsquo;s tracking reference, building measurable civic accountability across all five boroughs.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. AUTHORITY PORTAL PREVIEW (3D Perspective Live-Data Frame) -->
+    <section class="story-band story-band--midnight" id="authority-preview" aria-labelledby="portal-heading">
+      <div class="section-container">
+        <div class="section-header reveal-item">
+          <p class="section-eyebrow">Authority Operations</p>
+          <h2 class="section-heading" id="portal-heading">Command visibility built for municipal teams.</h2>
+          <p class="section-lead">
+            Inspect citywide request volume, monitor agency open backlogs, and review resident intake with human-verified triage directly inside the existing Authority Portal.
+          </p>
+        </div>
+
+        <div class="portal-preview-wrap reveal-item">
+          <div class="portal-preview-frame">
+            <div class="portal-chrome">
+              <span class="portal-chrome-title">CITY311 CONNECT &middot; AUTHORITY OPERATIONS DASHBOARD</span>
+              <span class="portal-chrome-tag">Sample Extract Preview</span>
+            </div>
+
+            <div class="portal-body">
+              <div class="portal-kpi-strip">
+                <div class="portal-kpi">
+                  <span>Sample Requests</span>
+                  <strong id="preview-kpi-total">8,000</strong>
+                </div>
+                <div class="portal-kpi">
+                  <span>Open / Unresolved</span>
+                  <strong class="is-alert" id="preview-kpi-unresolved">296</strong>
+                </div>
+                <div class="portal-kpi">
+                  <span>Closed Share</span>
+                  <strong class="is-teal" id="preview-kpi-rate">96.3%</strong>
+                </div>
+                <div class="portal-kpi">
+                  <span>Agencies Tracked</span>
+                  <strong id="preview-kpi-agencies">14</strong>
+                </div>
+              </div>
+
+              <div class="portal-columns">
+                <div class="portal-subpanel">
+                  <h4>Highest Unresolved Agency Queues</h4>
+                  <div class="portal-mini-rows" id="preview-agency-backlog"></div>
+                </div>
+                <div class="portal-subpanel">
+                  <h4>Five-Borough Request Volume</h4>
+                  <div class="portal-mini-rows" id="preview-borough-bars"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="portal-cta-bar reveal-item">
+          <p class="portal-cta-note">
+            Launch the full interactive Authority Portal to filter records, inspect agency KPIs, and manage live resident submissions.
+          </p>
+          <a class="btn-primary" href="dashboard.html">
+            <span>Enter Authority Portal</span>
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+              <path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. FINAL CITY REVEAL -->
+    <section class="final-reveal" id="final-reveal" aria-labelledby="final-reveal-heading">
+      <canvas id="skyline-canvas" aria-hidden="true"></canvas>
+      <div class="final-reveal-scrim" aria-hidden="true"></div>
+
+      <div class="final-reveal-inner reveal-item">
+        <p class="section-eyebrow">City311 Connect</p>
+        <h2 class="final-reveal-title" id="final-reveal-heading">
+          BETTER CITIES START WITH <span>CONNECTED PEOPLE.</span>
+        </h2>
+        <p class="final-reveal-sub">
+          Report neighborhood issues in seconds or step directly into the municipal command dashboard.
+        </p>
+        <div class="final-reveal-actions">
+          <a class="btn-primary" href="login.html#resident">Report a Civic Issue</a>
+          <a class="btn-secondary" href="dashboard.html">Enter Authority Portal</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <strong>City311 Connect &mdash; The city, responding smarter.</strong>
+        <span>3D map columns display borough totals from an 8,000-row NYC Open Data 311 sample extract, placed at borough centres.</span>
+      </div>
+      <div class="footer-right">
+        <span class="footer-attrib">
+          Map data &amp; imagery:
+          <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>,
+          <a href="https://openmaptiles.org" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>,
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>,
+          <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri World Imagery</a>.
+        </span>
+        <button type="button" class="replay-intro-btn" id="replay-intro-btn">Replay Intro</button>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="cinematic-map.js"></script>
+  <script defer src="cinematic-story.js"></script>
+</body>
+</html>

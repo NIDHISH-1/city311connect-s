@@ -1,0 +1,431 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII public account profile for a signed-in resident or authority user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown inside the portal.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "description": "Portal role assigned to the user.",
+          "enum": ["resident", "authority"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing the user's verified email address.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the parent user document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private info was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private info was updated."
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "AuthorityAdmin": {
+      "title": "AuthorityAdmin",
+      "description": "Trusted allowlist entry granting Authority Portal privileges to a Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the authority operator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the authority operator.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Name of the authority operator.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "grantedBy": {
+          "type": "string",
+          "description": "UID of the authority who granted access.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when authority access was granted."
+        }
+      },
+      "required": ["uid", "email", "displayName", "grantedBy", "createdAt"]
+    },
+    "CivicReport": {
+      "title": "CivicReport",
+      "description": "Resident-submitted NYC 311 civic service report with authority review and AI briefing fields.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Formatted report identifier (e.g. C311-20261211-0001).",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "residentId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the submitting resident.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "residentName": {
+          "type": "string",
+          "description": "Display name of the submitting resident.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "description": "Civic issue category.",
+          "enum": [
+            "Street or pothole",
+            "Noise",
+            "Illegal parking",
+            "Heat or hot water",
+            "Missed trash pickup",
+            "Tree or park",
+            "Water or sewer",
+            "Building or construction",
+            "Other"
+          ]
+        },
+        "suggestedAgency": {
+          "type": "string",
+          "description": "Suggested NYC municipal agency code.",
+          "maxLength": 24
+        },
+        "description": {
+          "type": "string",
+          "description": "Plain-language resident issue description.",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "borough": {
+          "type": "string",
+          "description": "NYC borough for the issue location.",
+          "enum": ["MANHATTAN", "BROOKLYN", "QUEENS", "BRONX", "STATEN ISLAND"]
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude within NYC bounds (40.49 to 40.92)."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude within NYC bounds (-74.27 to -73.68)."
+        },
+        "addressLabel": {
+          "type": "string",
+          "description": "Optional nearest street or landmark label.",
+          "maxLength": 140
+        },
+        "status": {
+          "type": "string",
+          "description": "Current workflow status.",
+          "enum": ["Submitted", "In Review", "Assigned", "In Progress", "Resolved", "Closed"]
+        },
+        "assignedAgency": {
+          "type": "string",
+          "description": "Agency assigned by an authority reviewer (empty when unassigned).",
+          "maxLength": 24
+        },
+        "priority": {
+          "type": "string",
+          "description": "Priority level confirmed by an authority reviewer.",
+          "enum": ["", "Low", "Medium", "High", "Urgent"]
+        },
+        "mediaCount": {
+          "type": "number",
+          "description": "Number of uploaded media attachments (0 to 4)."
+        },
+        "triageSummary": {
+          "type": "string",
+          "description": "Concise AI or automated triage summary.",
+          "maxLength": 600
+        },
+        "triagePhotoAnalysis": {
+          "type": "string",
+          "description": "AI description of uploaded photo evidence.",
+          "maxLength": 800
+        },
+        "triageProblemExplanation": {
+          "type": "string",
+          "description": "AI explanation of the civic problem for authorities.",
+          "maxLength": 800
+        },
+        "triagePriorityRationale": {
+          "type": "string",
+          "description": "AI explanation for the recommended priority level.",
+          "maxLength": 800
+        },
+        "triageSeverity": {
+          "type": "string",
+          "description": "AI-recommended priority tier.",
+          "enum": ["", "Low", "Medium", "High", "Urgent"]
+        },
+        "triageSuggestedCategory": {
+          "type": "string",
+          "description": "AI-recommended category.",
+          "maxLength": 80
+        },
+        "triageSuggestedAgency": {
+          "type": "string",
+          "description": "AI-recommended municipal agency.",
+          "maxLength": 24
+        },
+        "triageSource": {
+          "type": "string",
+          "description": "Origin of triage briefing.",
+          "enum": ["", "rule-based", "llm-gemini"]
+        },
+        "triageAnalyzedPhotoCount": {
+          "type": "number",
+          "description": "Count of photos inspected by Gemini (0 to 3)."
+        },
+        "triageDisclaimer": {
+          "type": "string",
+          "description": "Human-verification notice for AI triage.",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the report was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the report was last modified."
+        }
+      },
+      "required": [
+        "id",
+        "residentId",
+        "residentName",
+        "category",
+        "suggestedAgency",
+        "description",
+        "borough",
+        "latitude",
+        "longitude",
+        "addressLabel",
+        "status",
+        "assignedAgency",
+        "priority",
+        "mediaCount",
+        "triageSummary",
+        "triagePhotoAnalysis",
+        "triageProblemExplanation",
+        "triagePriorityRationale",
+        "triageSeverity",
+        "triageSuggestedCategory",
+        "triageSuggestedAgency",
+        "triageSource",
+        "triageAnalyzedPhotoCount",
+        "triageDisclaimer",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReportTimelineEvent": {
+      "title": "ReportTimelineEvent",
+      "description": "Append-only audit event recording submission or authority status updates.",
+      "type": "object",
+      "properties": {
+        "reportId": {
+          "type": "string",
+          "description": "Parent report document ID.",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the actor recording the event.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorRole": {
+          "type": "string",
+          "description": "Role of the actor recording the event.",
+          "enum": ["resident", "authority"]
+        },
+        "oldStatus": {
+          "type": "string",
+          "description": "Previous workflow status (empty on initial submission).",
+          "enum": ["", "Submitted", "In Review", "Assigned", "In Progress", "Resolved", "Closed"]
+        },
+        "newStatus": {
+          "type": "string",
+          "description": "New workflow status.",
+          "enum": ["Submitted", "In Review", "Assigned", "In Progress", "Resolved", "Closed"]
+        },
+        "assignedAgency": {
+          "type": "string",
+          "description": "Agency assigned at this timeline event.",
+          "maxLength": 24
+        },
+        "note": {
+          "type": "string",
+          "description": "Audit note describing the change.",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the timeline event."
+        }
+      },
+      "required": [
+        "reportId",
+        "actorId",
+        "actorRole",
+        "oldStatus",
+        "newStatus",
+        "assignedAgency",
+        "note",
+        "createdAt"
+      ]
+    },
+    "ReportMediaItem": {
+      "title": "ReportMediaItem",
+      "description": "Metadata and upload URL reference for a photo or video attached to a civic report.",
+      "type": "object",
+      "properties": {
+        "reportId": {
+          "type": "string",
+          "description": "Parent report document ID.",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the resident who uploaded the attachment.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "description": "Media type.",
+          "enum": ["image", "video"]
+        },
+        "mime": {
+          "type": "string",
+          "description": "Validated MIME type.",
+          "enum": ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"]
+        },
+        "size": {
+          "type": "number",
+          "description": "File size in bytes (1 to 15728640)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Original attachment filename.",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "url": {
+          "type": "string",
+          "description": "Relative server upload URL path.",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^/?api/uploads/[a-zA-Z0-9_\\-]+/[a-zA-Z0-9_.\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the media record was stored."
+        }
+      },
+      "required": ["reportId", "ownerId", "kind", "mime", "size", "name", "url", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Non-PII profile documents for residents and authorities."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Strictly isolated PII subcollection storing verified user email (docId = 'info')."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AuthorityAdmin" },
+      "description": "Trusted allowlist of Firebase UIDs granted Authority Portal access."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/CivicReport" },
+      "description": "Resident-submitted NYC 311 civic reports managed by Authority Portal reviewers."
+    },
+    "/reports/{reportId}/timeline/{eventId}": {
+      "schema": { "$ref": "#/entities/ReportTimelineEvent" },
+      "description": "Append-only timeline audit entries scoped to a parent civic report."
+    },
+    "/reports/{reportId}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/ReportMediaItem" },
+      "description": "Attachment metadata and upload URL references scoped to a parent civic report."
+    }
+  }
+}

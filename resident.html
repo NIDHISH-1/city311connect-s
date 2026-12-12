@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resident Portal — City311 Connect</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="resident.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" onerror="window.__leafletFailed=true"></script>
+  <script type="module" src="resident.js"></script>
+</head>
+<body>
+  <header class="portal-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="City311 Connect Home">
+        <svg class="brand-mark" viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="9" fill="rgba(34,211,238,0.14)" stroke="rgba(56,189,248,0.5)" stroke-width="1.4"/>
+          <circle cx="11" cy="24" r="2.6" fill="#22d3ee"/>
+          <circle cx="18" cy="12" r="2.6" fill="#f59e0b"/>
+          <circle cx="25" cy="21" r="2.6" fill="#34d399"/>
+          <path d="M11 24 L18 12 L25 21 Z" fill="none" stroke="rgba(125,211,252,0.8)" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text">
+          <strong>City311 Connect</strong>
+          <small>Resident Portal</small>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Resident portal navigation">
+        <a href="#report-section">Report an issue</a>
+        <a href="#my-reports-section">My reports</a>
+        <a href="index.html">Back to Home</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="user-pill" id="resident-user">Resident</span>
+        <button type="button" id="signout-btn" class="btn-signout">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap portal-main">
+    <div class="portal-grid">
+      <section class="card" id="report-section" aria-labelledby="report-heading">
+        <div class="card-head">
+          <div>
+            <span class="badge badge-indigo">New submission</span>
+            <h1 id="report-heading">Report an issue</h1>
+            <p class="card-lead">Describe a non-emergency civic issue, pin an approximate NYC location, and attach supporting photos or video.</p>
+          </div>
+        </div>
+
+        <form id="report-form" class="report-form" novalidate>
+          <div class="field-group">
+            <label for="report-category">Category <span aria-hidden="true">*</span></label>
+            <select id="report-category" name="category" aria-describedby="category-error" required>
+              <option value="">Select an issue category…</option>
+            </select>
+            <p class="field-error" id="category-error" aria-live="polite" hidden></p>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="report-description">Description <span aria-hidden="true">*</span></label>
+              <span class="char-counter" id="desc-counter" aria-live="polite">0 / 1,000 characters (min 10)</span>
+            </div>
+            <textarea
+              id="report-description"
+              name="description"
+              rows="4"
+              maxlength="1000"
+              placeholder="Describe the location details and problem (10–1,000 characters)…"
+              aria-describedby="desc-error desc-counter"
+              required
+            ></textarea>
+            <p class="field-error" id="desc-error" aria-live="polite" hidden></p>
+          </div>
+
+          <fieldset class="location-fieldset">
+            <legend>Issue location (NYC bounds) <span aria-hidden="true">*</span></legend>
+            <div class="location-toolbar">
+              <button type="button" id="use-location-btn" class="btn-secondary">Use my current location</button>
+              <div class="coord-summary">
+                <span class="badge badge-cyan" id="approx-borough">Approximate borough: MANHATTAN</span>
+                <span class="coord-text" id="coord-readout">40.71280, -74.00600</span>
+              </div>
+            </div>
+            <p class="status-note" id="location-status" aria-live="polite">Click the map or drag the pin to set the NYC location.</p>
+
+            <div id="map-container" class="map-box">
+              <div id="picker-map" class="leaflet-host" aria-label="Interactive New York City location picker"></div>
+            </div>
+
+            <div id="location-fallback" class="fallback-box" hidden>
+              <p class="fallback-note">Map tiles or Leaflet could not load. Enter coordinates inside NYC bounds (lat 40.49–40.92, lng -74.27 to -73.68) or pick an approximate borough:</p>
+              <div class="fallback-grid">
+                <label>
+                  <span>Approximate borough</span>
+                  <select id="fallback-borough">
+                    <option value="MANHATTAN">Manhattan</option>
+                    <option value="BROOKLYN">Brooklyn</option>
+                    <option value="QUEENS">Queens</option>
+                    <option value="BRONX">Bronx</option>
+                    <option value="STATEN ISLAND">Staten Island</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Latitude</span>
+                  <input id="fallback-lat" type="number" step="0.0001" min="40.49" max="40.92" value="40.7128">
+                </label>
+                <label>
+                  <span>Longitude</span>
+                  <input id="fallback-lng" type="number" step="0.0001" min="-74.27" max="-73.68" value="-74.0060">
+                </label>
+              </div>
+            </div>
+            <p class="field-error" id="location-error" aria-live="polite" hidden></p>
+
+            <div class="field-group address-group">
+              <label for="report-address">Nearest street or landmark (optional)</label>
+              <input id="report-address" type="text" maxlength="140" placeholder="e.g., Corner of 5th Ave &amp; W 34th St">
+            </div>
+          </fieldset>
+
+          <fieldset class="media-fieldset">
+            <legend>Photos &amp; short video (optional)</legend>
+            <p class="privacy-hint">Avoid showing faces or licence plates where possible.</p>
+
+            <div class="media-inputs">
+              <div class="upload-control">
+                <label for="photo-input">Photos (up to 3 · JPEG, PNG, WebP · max 5 MB each)</label>
+                <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+              </div>
+              <div class="upload-control">
+                <label for="video-input">Short video (1 max · MP4 or WebM · max 15 MB)</label>
+                <input id="video-input" type="file" accept="video/mp4,video/webm">
+              </div>
+            </div>
+
+            <div id="media-error" class="field-error" role="alert" aria-live="polite" hidden></div>
+            <div id="media-previews" class="media-previews" aria-label="Selected attachments"></div>
+          </fieldset>
+
+          <div id="form-submit-error" class="alert-error" role="alert" aria-live="polite" hidden></div>
+
+          <button type="submit" id="report-submit" class="btn-primary">
+            <span id="submit-btn-text">Submit report</span>
+          </button>
+        </form>
+
+        <aside id="submit-receipt" class="receipt-card" role="status" aria-live="polite" hidden>
+          <div class="receipt-top">
+            <span class="badge badge-green">Submitted</span>
+            <h3>Report submitted</h3>
+          </div>
+          <dl class="receipt-meta">
+            <div>
+              <dt>Report ID</dt>
+              <dd class="receipt-id-row">
+                <code id="receipt-id"></code>
+                <button type="button" id="copy-receipt-btn" class="btn-small">Copy ID</button>
+              </dd>
+            </div>
+            <div><dt>Category</dt><dd id="receipt-category"></dd></div>
+            <div><dt>Approximate borough</dt><dd id="receipt-borough"></dd></div>
+            <div><dt>Status</dt><dd id="receipt-status"></dd></div>
+          </dl>
+          <button type="button" id="track-submitted-btn" class="btn-secondary">Track this report</button>
+        </aside>
+      </section>
+
+      <section class="card" id="my-reports-section" aria-labelledby="my-reports-heading">
+        <div class="card-head split-head">
+          <div>
+            <span class="badge badge-cyan">Submission history</span>
+            <h2 id="my-reports-heading">My reports</h2>
+            <p class="card-lead">Track the status of reports submitted by your account.</p>
+          </div>
+          <label class="status-filter">
+            <span>Status</span>
+            <select id="reports-status-filter">
+              <option value="">All statuses</option>
+              <option value="Submitted">Submitted</option>
+              <option value="In Review">In Review</option>
+              <option value="Assigned">Assigned</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="reports-empty" class="empty-state" hidden>
+          No reports found for this filter yet. Submit your first report using the form.
+        </div>
+
+        <ul id="reports-list" class="reports-list"></ul>
+
+        <article id="report-detail" class="report-detail" aria-live="polite" hidden>
+          <div class="detail-header">
+            <div>
+              <code id="detail-id" class="detail-id"></code>
+              <h3 id="detail-category"></h3>
+            </div>
+            <div class="detail-badges">
+              <span id="detail-status" class="status-pill"></span>
+              <button type="button" id="detail-close-btn" class="btn-small">Close details</button>
+            </div>
+          </div>
+
+          <dl class="detail-meta-grid">
+            <div><dt>Agency</dt><dd id="detail-agency"></dd></div>
+            <div><dt>Approximate borough</dt><dd id="detail-borough"></dd></div>
+            <div><dt>Coordinates</dt><dd id="detail-coords"></dd></div>
+            <div><dt>Street / landmark</dt><dd id="detail-address"></dd></div>
+            <div><dt>Submitted</dt><dd id="detail-created"></dd></div>
+          </dl>
+
+          <div class="detail-block">
+            <h4>Description</h4>
+            <p id="detail-description"></p>
+          </div>
+
+          <div class="detail-block">
+            <h4>Location</h4>
+            <div id="detail-map-box" class="detail-map-box" hidden>
+              <div id="detail-map" class="detail-leaflet" aria-label="Submitted report pin"></div>
+            </div>
+            <p id="detail-location-fallback" class="status-note" hidden></p>
+          </div>
+
+          <div class="detail-block" id="detail-media-block" hidden>
+            <h4>Attached evidence</h4>
+            <div id="detail-media" class="detail-media-grid"></div>
+          </div>
+
+          <div class="detail-block">
+            <h4>Status timeline</h4>
+            <ol id="detail-timeline" class="timeline-list"></ol>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <div id="media-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Attached photo preview" hidden>
+    <div class="lightbox-card">
+      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Close photo preview">Close</button>
+      <img id="lightbox-img" alt="">
+      <p id="lightbox-caption"></p>
+    </div>
+  </div>
+</body>
+</html>

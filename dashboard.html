@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>City311 Connect — Operations Command Center</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="window.__leafletFailed=true"></script>
+  <script type="module" src="board.js"></script>
+  <script type="module" src="intake.js"></script>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Command center navigation">
+      <div class="sidebar-top">
+        <a class="sidebar-brand" href="index.html" title="Return to public landing page">
+          <svg class="brand-emblem" viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="9" fill="rgba(34,211,238,0.14)" stroke="rgba(56,189,248,0.5)" stroke-width="1.4"/>
+            <circle cx="11" cy="24" r="2.6" fill="#22d3ee"/>
+            <circle cx="18" cy="12" r="2.6" fill="#f59e0b"/>
+            <circle cx="25" cy="21" r="2.6" fill="#34d399"/>
+            <path d="M11 24 L18 12 L25 21 Z" fill="none" stroke="rgba(125,211,252,0.8)" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-copy">
+            <strong>City311 Connect</strong>
+            <small>Operations Hub</small>
+          </span>
+        </a>
+        <button class="sidebar-collapse-btn" id="sidebar-collapse" type="button" aria-label="Collapse sidebar" aria-expanded="true">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12.5 5 7.5 10l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard sections">
+        <a class="nav-item is-active" href="#section-overview" data-nav="section-overview" data-title="Overview" aria-current="page">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 9.5 10 3.5l7 6V16.5a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span>Overview</span>
+        </a>
+        <a class="nav-item" href="#review-first" data-nav="review-first" data-title="Agency Review">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 15.5V9.5m6 6V4.5m6 11v-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Agency Review</span>
+        </a>
+        <a class="nav-item" href="#borough-compare" data-nav="borough-compare" data-title="Borough Analysis">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3.5 5.5 8 3.5l4 2 4.5-2v11l-4.5 2-4-2-4.5 2zM8 3.5v11m4-9v11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Borough Analysis</span>
+        </a>
+        <a class="nav-item" href="#changes" data-nav="changes" data-title="Changes Worth Checking">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 14.5 7.5 10l3.5 2.5 6-7m0 0h-4m4 0v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Changes Worth Checking</span>
+        </a>
+        <a class="nav-item" href="#quality-section" data-nav="quality-section" data-title="Data Quality">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3.5 17 16H3zM10 8.5v3.5m0 2.2v.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Data Quality</span>
+        </a>
+        <a class="nav-item" href="#request-panel" data-nav="request-panel" data-title="Request Explorer">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 5.5h12M4 10h12M4 14.5h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span>Request Explorer</span>
+        </a>
+        <a class="nav-item" href="#briefing-bar" data-nav="briefing-bar" data-title="Shift Briefing">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5.5 3.5h6.5l3.5 3.5v9.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1zM7.5 10h5m-5 3h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Shift Briefing</span>
+        </a>
+        <a class="nav-item" href="#resident-intake" data-nav="resident-intake" data-title="Resident Intake">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 4.5h12v7.5H8.5L5 15.5V12H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="7.5" cy="8.2" r="0.9" fill="currentColor"/><circle cx="10" cy="8.2" r="0.9" fill="currentColor"/><circle cx="12.5" cy="8.2" r="0.9" fill="currentColor"/></svg>
+          <span>Resident Intake</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="portal-tag">Authority Portal · Demo</div>
+        <div class="operator-card">
+          <span class="operator-avatar" aria-hidden="true">AO</span>
+          <div class="operator-meta">
+            <strong id="sidebar-operator">authority@city311.demo</strong>
+            <span>Operations Officer</span>
+          </div>
+        </div>
+        <div class="sidebar-actions">
+          <a class="sidebar-link" href="index.html">Public Landing</a>
+          <button class="logout-btn" id="logout-btn" type="button">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8 16.5H4.5a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1H8m4.5 9.5 3.5-3.5-3.5-3.5M16 9.5H7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Open navigation drawer" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <div>
+            <div class="breadcrumb" id="topbar-breadcrumb">Authority Portal / Overview</div>
+            <h1 class="topbar-title" id="topbar-title">Overview</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="freshness-group" aria-live="polite">
+            <span class="source-pill" id="source-name">NYC service requests</span>
+            <span class="status-pill" id="status" role="status">Loading the request sample…</span>
+          </div>
+
+          <a class="quality-bell" href="#resident-intake" id="intake-count-pill" title="Jump to resident intake queue">
+            <span class="bell-dot" style="background: var(--cyan);" aria-hidden="true"></span>
+            <span id="intake-pill-text">Intake queue: 0</span>
+          </a>
+          <a class="quality-bell" href="#quality-section" id="quality-alert-pill" title="Jump to data quality findings">
+            <span class="bell-dot" aria-hidden="true"></span>
+            <span id="quality-bell-text">Quality checks</span>
+          </a>
+
+          <label for="upload" class="btn-upload">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 13V4.5m0 0-3.5 3.5M10 4.5l3.5 3.5M4 14.5v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Upload CSV</span>
+            <input id="upload" type="file" accept=".csv,text/csv">
+          </label>
+
+          <div class="profile-wrap">
+            <button class="profile-btn" id="profile-btn" type="button" aria-expanded="false" aria-haspopup="true">
+              <span class="profile-chip" aria-hidden="true">AO</span>
+              <span class="profile-label">Demo Portal</span>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="profile-menu" id="profile-menu" hidden>
+              <div class="profile-menu-head">
+                <strong id="menu-operator">authority@city311.demo</strong>
+                <span>Authority Operations Session</span>
+              </div>
+              <a href="index.html">View Public Landing Page</a>
+              <a href="DATA_SOURCE.md">Dataset Terms &amp; Source</a>
+              <button type="button" id="menu-logout-btn">Sign Out to Portal Login</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-canvas">
+        <section class="command-section" id="section-overview">
+          <div class="overview-banner">
+            <div>
+              <h2>City Operations Overview</h2>
+              <p class="overview-lead">Monitor service activity, review operational priorities and explore citywide request patterns.</p>
+              <p id="as-of" class="as-of-line" hidden></p>
+            </div>
+
+            <form id="filters" class="filter-bar" aria-label="Request filters">
+              <label>
+                <span>Borough</span>
+                <select id="borough"></select>
+              </label>
+              <label>
+                <span>Problem</span>
+                <select id="problem"></select>
+              </label>
+              <button type="reset" class="btn-secondary">Clear filters</button>
+            </form>
+          </div>
+
+          <section class="kpi-grid totals" aria-label="Request figures">
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Service Requests</span>
+                <span class="kpi-icon kpi-indigo" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="18" height="18"><path d="M4 5.5h12M4 10h12M4 14.5h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </span>
+              </div>
+              <strong id="count" class="kpi-value">—</strong>
+              <span id="kpi-total-meta" class="kpi-sub">Matching current filter scope</span>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Open Requests</span>
+                <span class="kpi-icon kpi-amber" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 6.5v4l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </span>
+              </div>
+              <strong id="kpi-open" class="kpi-value">—</strong>
+              <span id="kpi-open-meta" class="kpi-sub">Status not Closed or missing closed date</span>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Resolved Requests</span>
+                <span class="kpi-icon kpi-green" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m7 10.2 2 2 4-4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+              <strong id="kpi-resolved" class="kpi-value">—</strong>
+              <span class="kpi-sub">Median close <strong id="elapsed" class="inline-stat">—</strong> · <span id="elapsed-meta"></span></span>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Agencies Covered</span>
+                <span class="kpi-icon kpi-cyan" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="18" height="18"><path d="M3.5 16.5h13M5.5 16.5v-8l4.5-3 4.5 3v8M8.5 12h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+              <strong id="kpi-agencies" class="kpi-value">—</strong>
+              <span id="kpi-agencies-meta" class="kpi-sub">Ranked &ge;20 requests vs small groups</span>
+            </article>
+          </section>
+        </section>
+
+        <section class="panel command-panel" id="review-first">
+          <div class="panel-header review-header">
+            <div>
+              <div class="panel-title-row">
+                <h2>Review first — Agency prioritisation</h2>
+                <span class="badge badge-indigo">Priority queue</span>
+              </div>
+              <p class="review-note">Minimum 20 requests per group. Responds to the Borough and Problem filters. Click a row to inspect details and drill into its unresolved requests.</p>
+            </div>
+            <div class="review-controls">
+              <label>Group by
+                <select id="review-group">
+                  <option value="agency" selected>Agency</option>
+                  <option value="agency-problem">Agency + problem</option>
+                </select>
+              </label>
+              <label>Sort by
+                <select id="review-sort">
+                  <option value="share" selected>Share unresolved</option>
+                  <option value="unresolved">Unresolved count</option>
+                  <option value="oldestHours">Oldest unresolved age</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="table-scroll" tabindex="0" aria-label="Review first table">
+            <table>
+              <thead id="review-head"></thead>
+              <tbody id="review-rows"></tbody>
+            </table>
+          </div>
+
+          <div id="review-detail" class="detail-strip" hidden>
+            <div class="detail-strip-copy" id="review-detail-text"></div>
+            <a class="detail-jump" href="#request-panel">View in Request Explorer</a>
+          </div>
+
+          <div class="panel-notes">
+            <p id="review-small" class="review-note" hidden></p>
+            <p id="review-caveat" class="review-note" hidden></p>
+            <p id="review-age-note" class="review-note" hidden></p>
+          </div>
+        </section>
+
+        <section class="analytics-grid charts" id="analytics-charts" aria-label="Analytical visualisations">
+          <section class="panel chart-card">
+            <div class="chart-card-head">
+              <h2>Requests by borough</h2>
+              <span class="badge badge-neutral">Volume</span>
+            </div>
+            <div id="borough-chart" class="chart-box"></div>
+            <p id="borough-caption" class="review-note chart-caption" hidden></p>
+          </section>
+
+          <section class="panel chart-card">
+            <div class="chart-card-head">
+              <h2 id="day-chart-title">Requests by day within the common window</h2>
+              <span class="badge badge-cyan">Common window</span>
+            </div>
+            <div id="day-chart" class="chart-box"></div>
+            <p id="day-caption" class="review-note chart-caption" hidden></p>
+          </section>
+
+          <section class="panel chart-card">
+            <div class="chart-card-head">
+              <h2>Agency comparison (Top 7 &ge;20 requests)</h2>
+              <span class="badge badge-indigo">Volume vs open</span>
+            </div>
+            <div id="agency-chart" class="chart-box"></div>
+            <p id="agency-caption" class="review-note chart-caption">Dark indigo bars show total requests; amber segments highlight unresolved backlog within each agency.</p>
+          </section>
+
+          <section class="panel chart-card">
+            <div class="chart-card-head">
+              <h2>Request status distribution</h2>
+              <span class="badge badge-neutral">Resolution mix</span>
+            </div>
+            <div id="status-chart" class="chart-box"></div>
+            <p id="status-caption" class="review-note chart-caption">Unresolved equals status not Closed or missing closed date as of the file's latest date.</p>
+          </section>
+        </section>
+
+        <section class="panel command-panel" id="borough-compare">
+          <div class="panel-header review-header">
+            <div>
+              <div class="panel-title-row">
+                <h2>Borough analysis</h2>
+                <span class="badge badge-cyan">Like-with-like comparison</span>
+              </div>
+              <p class="review-note">Minimum 20 requests to rank. Respects Problem filter; ignores Borough filter. Click a borough to filter the workspace. Stylized aggregate comparison only (no GPS coordinates in extract).</p>
+            </div>
+            <div class="review-controls">
+              <label>Compare within
+                <select id="compare-agency"></select>
+              </label>
+            </div>
+          </div>
+          <div class="table-scroll" tabindex="0" aria-label="Compare boroughs table">
+            <table>
+              <thead id="compare-head"></thead>
+              <tbody id="compare-rows"></tbody>
+            </table>
+          </div>
+          <p id="compare-note" class="review-note" hidden></p>
+        </section>
+
+        <section class="panel command-panel changes-panel" id="changes">
+          <div class="panel-header review-header">
+            <div>
+              <div class="panel-title-row">
+                <h2>Changes worth checking</h2>
+                <span class="badge badge-amber">Single-day lead check</span>
+              </div>
+              <p class="review-note">Problems much higher on one sampled day than on the other days in the common window. Responds to the Borough and Problem filters.</p>
+            </div>
+          </div>
+          <div class="table-scroll" tabindex="0" aria-label="Changes worth checking table">
+            <table>
+              <thead><tr>
+                <th scope="col">Day</th>
+                <th scope="col">Problem</th>
+                <th scope="col">Requests</th>
+                <th scope="col">Average on other days</th>
+                <th scope="col">&times; higher</th>
+              </tr></thead>
+              <tbody id="changes-rows"></tbody>
+            </table>
+          </div>
+          <div class="callout-strip">
+            <p id="changes-note" class="review-note"></p>
+            <p id="changes-lead-note" class="review-note">Flags are leads: baselines use few days and small counts can be chance.</p>
+          </div>
+        </section>
+
+        <section class="quality-grid" id="quality-section">
+          <section class="panel command-panel">
+            <div class="panel-header">
+              <div class="panel-title-row">
+                <h2>Data quality inspection</h2>
+                <span class="badge badge-amber" id="quality-badge">Checks</span>
+              </div>
+              <p class="review-note">Click any finding below to isolate its exact records in Request Explorer. No rows are dropped automatically.</p>
+            </div>
+            <div id="quality-notes" class="quality-list" hidden></div>
+            <p id="quality-empty" class="review-note" hidden>No data-quality anomalies detected in the loaded file.</p>
+          </section>
+
+          <details class="panel command-panel" id="limits" open>
+            <summary>What this can and can't tell you</summary>
+            <div class="limits-body">
+              <div id="limits-computed"></div>
+              <ul class="limits-list">
+                <li>Unresolved is judged by status and closed date as of the file's latest date, not as of today.</li>
+                <li>Counts and percentages are for this sample only; they are not city-wide totals and not adjusted for population.</li>
+                <li>A high % unresolved shows where to look first, not why.</li>
+                <li>Small-count change flags (&lt;100 requests) are leads, not findings; baselines use only a few days, and the common window is fixed from the whole file.</li>
+              </ul>
+              <h3>Next steps</h3>
+              <ul class="limits-list">
+                <li>Longer date range covering matching weekdays</li>
+                <li>Full-day volume beyond the common early-morning window</li>
+                <li>Population or workload normalisation</li>
+                <li>Live data from the NYC Open Data API</li>
+                <li>Compare problem mix within a borough and investigate flagged single-day changes</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+        <section class="panel command-panel request-panel" id="request-panel">
+          <div class="table-heading">
+            <div>
+              <div class="panel-title-row">
+                <h2>Request explorer</h2>
+                <span class="badge badge-neutral">Traceable records</span>
+              </div>
+              <p class="review-note">Click any request row to expand timestamp and quality metadata. All matching rows export cleanly to CSV.</p>
+            </div>
+            <div class="table-actions">
+              <label class="search-field">
+                <span class="sr-only">Search matching requests</span>
+                <input id="request-search" type="search" placeholder="Search ID, problem, agency…">
+              </label>
+              <span id="page-label" class="page-label"></span>
+              <button id="download-csv" type="button" class="btn-export" disabled>Download CSV</button>
+            </div>
+          </div>
+
+          <div id="focus-banner" class="focus-banner" tabindex="-1" hidden>
+            <span id="focus-text"></span>
+            <button id="clear-focus" type="button">Clear</button>
+          </div>
+
+          <div id="handoff-box" class="handoff-box" hidden>
+            <p id="handoff-text"></p>
+            <div class="handoff-actions">
+              <button id="copy-handoff" type="button">Copy</button>
+              <span id="copy-status" class="review-note" role="status"></span>
+            </div>
+          </div>
+
+          <div class="table-scroll" tabindex="0" aria-label="Request log table">
+            <table>
+              <thead><tr>
+                <th scope="col">Request</th><th scope="col" aria-sort="descending"><button type="button" data-sort="createdStamp">Created</button></th>
+                <th scope="col">Problem</th><th scope="col">Borough</th>
+                <th scope="col">Agency</th><th scope="col"><button type="button" data-sort="status">Status</button></th>
+                <th scope="col"><button type="button" data-sort="elapsed">Close time</button></th>
+                <th scope="col"><button type="button" data-sort="ageHours">Age (days)</button></th>
+              </tr></thead>
+              <tbody id="requests"></tbody>
+            </table>
+          </div>
+
+          <nav class="pager" aria-label="Request pages">
+            <button id="prev" type="button">Previous</button>
+            <button id="next" type="button">Next</button>
+          </nav>
+        </section>
+
+        <section class="panel command-panel briefing-bar" id="briefing-bar" hidden>
+          <div class="panel-header review-header">
+            <div>
+              <div class="panel-title-row">
+                <h2>Shift briefing</h2>
+                <span class="badge badge-indigo">Exportable summary</span>
+              </div>
+              <p class="review-note">Plain-text shift briefing honoring active Borough and Problem filters, top ranked unresolved desks, lead change, and sample limits.</p>
+            </div>
+            <div class="briefing-actions">
+              <button id="copy-briefing" type="button" class="btn-primary-action">Copy shift briefing</button>
+              <span id="briefing-status" class="review-note" role="status"></span>
+            </div>
+          </div>
+          <details id="briefing-preview" class="briefing-preview" open>
+            <summary>Briefing report preview</summary>
+            <pre id="briefing-text"></pre>
+          </details>
+        </section>
+
+        <section class="panel command-panel" id="resident-intake" aria-labelledby="resident-intake-heading">
+          <div class="panel-head-row">
+            <div>
+              <h2 id="resident-intake-heading">Resident Intake Queue</h2>
+            </div>
+            <div class="intake-head-controls">
+              <button type="button" id="intake-refresh" class="btn-secondary">Refresh queue</button>
+            </div>
+          </div>
+          <p class="panel-subtitle">Review resident-submitted reports separately from the historical 311 dataset. Triage labels are suggestions requiring human authority confirmation.</p>
+
+          <div class="intake-toolbar">
+            <label class="control">
+              <span>Search intake</span>
+              <input type="search" id="intake-search" placeholder="Report ID, resident, description…">
+            </label>
+            <label class="control">
+              <span>Status</span>
+              <select id="intake-status-filter">
+                <option value="">All statuses</option>
+                <option value="Submitted">Submitted</option>
+                <option value="In Review">In Review</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </label>
+            <label class="control">
+              <span>Agency</span>
+              <select id="intake-agency-filter">
+                <option value="">All agencies</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="intake-layout">
+            <div class="intake-main-col">
+              <div class="intake-map-card">
+                <div class="intake-map-head">
+                  <h3>Submitted Pin Locations</h3>
+                  <span class="intake-map-hint" id="intake-map-hint">NYC bounding box · click a marker to inspect</span>
+                </div>
+                <div class="intake-map-box" id="intake-map-box">
+                  <div id="intake-map" class="intake-map" aria-label="Resident report locations map"></div>
+                </div>
+                <div id="intake-map-fallback" class="intake-map-fallback" hidden>
+                  Interactive map unavailable. Select any report row below to inspect exact coordinates and borough.
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="intake-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Report ID</th>
+                      <th scope="col">Category</th>
+                      <th scope="col">Agency</th>
+                      <th scope="col">Borough</th>
+                      <th scope="col">Priority</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" class="num">Media</th>
+                    </tr>
+                  </thead>
+                  <tbody id="intake-rows"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="intake-empty" hidden>
+                No resident reports match the current filters yet. Residents can submit issues via the Resident Portal.
+              </div>
+            </div>
+
+            <aside class="intake-detail" id="intake-detail" aria-live="polite">
+              <div class="intake-detail-empty" id="intake-detail-empty">
+                Select a resident report from the queue or map to inspect evidence, run triage, and assign an agency.
+              </div>
+
+              <div id="intake-detail-body" hidden>
+                <div class="intake-detail-head">
+                  <div>
+                    <code id="intake-detail-id" class="intake-id-code"></code>
+                    <h3 id="intake-detail-category"></h3>
+                    <p class="intake-detail-sub" id="intake-detail-meta"></p>
+                  </div>
+                  <div class="intake-detail-pills">
+                    <span class="intake-status-pill" id="intake-detail-status"></span>
+                    <span class="intake-priority-pill" id="intake-detail-priority" hidden></span>
+                  </div>
+                </div>
+
+                <dl class="intake-meta-grid">
+                  <div><dt>Resident</dt><dd id="intake-detail-resident"></dd></div>
+                  <div><dt>Borough</dt><dd id="intake-detail-borough"></dd></div>
+                  <div><dt>Coordinates</dt><dd id="intake-detail-coords"></dd></div>
+                  <div><dt>Address label</dt><dd id="intake-detail-address"></dd></div>
+                  <div><dt>Suggested agency</dt><dd id="intake-detail-suggested"></dd></div>
+                  <div><dt>Assigned agency</dt><dd id="intake-detail-assigned"></dd></div>
+                </dl>
+
+                <div class="intake-block">
+                  <h4>Resident description</h4>
+                  <p id="intake-detail-desc" class="intake-detail-desc"></p>
+                </div>
+
+                <div class="intake-block">
+                  <div class="intake-block-head">
+                    <h4>AI Report Briefing</h4>
+                    <button type="button" id="intake-triage-btn" class="btn-secondary">Analyze with Gemini</button>
+                  </div>
+                  <div id="intake-triage-box" class="intake-triage-box">
+                    <p class="intake-triage-error" id="intake-triage-error" role="alert" hidden></p>
+                    <p class="intake-triage-empty" id="intake-triage-empty">Click "Analyze with Gemini" to inspect uploaded photos, explain the issue, and recommend a priority level.</p>
+                    <div id="intake-triage-content" hidden>
+                      <div class="intake-triage-top">
+                        <span class="intake-triage-source" id="intake-triage-source"></span>
+                        <span class="intake-priority-pill" id="intake-triage-severity"></span>
+                      </div>
+                      <p class="intake-triage-summary" id="intake-triage-summary"></p>
+
+                      <div class="intake-briefing-sections" id="intake-triage-sections" hidden>
+                        <div class="intake-briefing-item" id="intake-triage-photo-block" hidden>
+                          <div class="intake-briefing-item-head">
+                            <h5>What the photos show</h5>
+                            <span class="intake-photo-count" id="intake-triage-photo-count" hidden></span>
+                          </div>
+                          <p id="intake-triage-photo-text"></p>
+                        </div>
+                        <div class="intake-briefing-item" id="intake-triage-problem-block" hidden>
+                          <h5>Problem explanation</h5>
+                          <p id="intake-triage-problem-text"></p>
+                        </div>
+                        <div class="intake-briefing-item" id="intake-triage-priority-block" hidden>
+                          <h5>Priority assessment</h5>
+                          <p id="intake-triage-priority-text"></p>
+                        </div>
+                      </div>
+
+                      <p class="intake-triage-meta" id="intake-triage-meta"></p>
+                      <div class="intake-triage-footer">
+                        <p class="intake-triage-disclaimer" id="intake-triage-disclaimer"></p>
+                        <button type="button" id="intake-apply-triage-btn" class="btn-link-action" hidden>Apply to action form</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="intake-block">
+                  <h4>Uploaded evidence</h4>
+                  <div id="intake-media-grid" class="intake-media-grid"></div>
+                  <p class="intake-muted" id="intake-media-empty" hidden>No photos or videos attached.</p>
+                </div>
+
+                <form id="intake-action-form" class="intake-action-form">
+                  <h4>Authority action</h4>
+                  <div class="intake-form-grid">
+                    <label class="control">
+                      <span>Assign agency</span>
+                      <select id="intake-assign-agency">
+                        <option value="">Unassigned</option>
+                        <option value="DOT">DOT — Transportation</option>
+                        <option value="NYPD">NYPD — Police</option>
+                        <option value="HPD">HPD — Housing</option>
+                        <option value="DSNY">DSNY — Sanitation</option>
+                        <option value="DPR">DPR — Parks</option>
+                        <option value="DEP">DEP — Environmental Protection</option>
+                        <option value="DOB">DOB — Buildings</option>
+                        <option value="311">311 — General Intake</option>
+                      </select>
+                    </label>
+                    <label class="control">
+                      <span>Priority</span>
+                      <select id="intake-priority">
+                        <option value="">Unset</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Urgent">Urgent</option>
+                      </select>
+                    </label>
+                    <label class="control">
+                      <span>Status</span>
+                      <select id="intake-update-status">
+                        <option value="Submitted">Submitted</option>
+                        <option value="In Review">In Review</option>
+                        <option value="Assigned">Assigned</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                        <option value="Closed">Closed</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label class="control intake-note-field">
+                    <span>Timeline update note</span>
+                    <textarea id="intake-note" rows="2" maxlength="500" placeholder="Optional authority dispatch or review note…"></textarea>
+                  </label>
+                  <div class="intake-form-actions">
+                    <button type="submit" id="intake-save-btn" class="btn-primary">Save authority update</button>
+                    <span id="intake-form-msg" class="intake-form-msg" role="status" aria-live="polite"></span>
+                  </div>
+                </form>
+
+                <div class="intake-block">
+                  <h4>Timeline</h4>
+                  <ol id="intake-timeline" class="intake-timeline"></ol>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <footer class="workspace-footer">
+          <div>
+            <strong>City311 Connect</strong> · <a href="DATA_SOURCE.md">Data source &amp; NYC Open Data terms</a> · <a href="index.html">Landing page</a>
+          </div>
+          <span class="footer-note">NYC Open Data service request analytics and resident intake workspace.</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <div class="intake-lightbox" id="intake-lightbox" role="dialog" aria-modal="true" aria-label="Uploaded photo viewer" hidden>
+    <div class="intake-lightbox-backdrop" id="intake-lightbox-backdrop"></div>
+    <div class="intake-lightbox-dialog">
+      <div class="intake-lightbox-head">
+        <span id="intake-lightbox-caption">Evidence photo</span>
+        <button type="button" id="intake-lightbox-close" class="btn-secondary" aria-label="Close photo viewer">Close</button>
+      </div>
+      <img id="intake-lightbox-img" alt="Resident uploaded evidence photo">
+    </div>
+  </div>
+</body>
+</html>
